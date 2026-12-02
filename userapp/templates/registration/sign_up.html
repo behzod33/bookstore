@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+
+{% block title %}Регистрация — BookStore{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <h1 class="h3 mb-4">Регистрация</h1>
+        <form method="post">
+            {% csrf_token %}
+            {% include 'registration/form_fields.html' %}
+            <button class="btn btn-success w-100" type="submit">Зарегистрироваться</button>
+        </form>
+        <p class="mt-3 small">Уже есть аккаунт? <a class="link-success" href="{% url 'login' %}">Войдите</a></p>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,26 @@
+body {
+    background: #f6f8f6;
+}
+
+.book-card {
+    transition: transform .15s ease, box-shadow .15s ease;
+}
+
+.book-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 .5rem 1rem rgba(0, 0, 0, .1);
+}
+
+.book-cover {
+    aspect-ratio: 2 / 3;
+    width: 100%;
+    object-fit: cover;
+}
+
+.book-cover--empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3rem;
+    background: linear-gradient(310deg, #28a11f, #008000);
+}

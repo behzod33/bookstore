@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+
+{% block title %}Мои заказы — BookStore{% endblock %}
+
+{% block content %}
+<h1 class="h3 mb-4">Мои заказы</h1>
+
+{% for order in orders %}
+<div class="card mb-3">
+    <div class="card-header d-flex justify-content-between">
+        <span>Заказ №{{ order.id }} · {{ order.date_ordered|date:"d.m.Y H:i" }}</span>
+        <span class="fw-semibold">{{ order.total }} смн.</span>
+    </div>
+    <ul class="list-group list-group-flush">
+        {% for item in order.items.all %}
+        <li class="list-group-item d-flex justify-content-between">
+            <a class="link-success" href="{% url 'book_detail' item.book.id %}">{{ item.book.title }}</a>
+            <span class="text-secondary">{{ item.quantity }} × {{ item.price }} смн.</span>
+        </li>
+        {% endfor %}
+    </ul>
+</div>
+{% empty %}
+<p class="text-secondary">Заказов пока нет. <a class="link-success" href="{% url 'book_list' %}">Выбрать книги</a></p>
+{% endfor %}
+{% endblock %}

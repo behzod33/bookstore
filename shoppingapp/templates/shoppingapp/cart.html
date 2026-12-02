@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+
+{% block title %}Корзина — BookStore{% endblock %}
+
+{% block content %}
+<h1 class="h3 mb-4">Корзина</h1>
+
+{% if items %}
+<div class="table-responsive">
+    <table class="table align-middle bg-white">
+        <thead>
+        <tr><th>Книга</th><th>Цена</th><th>Количество</th><th>Сумма</th><th></th></tr>
+        </thead>
+        <tbody>
+        {% for item in items %}
+        <tr>
+            <td>
+                <a class="link-success" href="{% url 'book_detail' item.book.id %}">{{ item.book.title }}</a>
+                <div class="small text-secondary">{{ item.book.author.name }}</div>
+            </td>
+            <td class="text-nowrap">{{ item.book.final_price }} смн.</td>
+            <td>
+                <form class="d-flex gap-2" method="post" action="{% url 'cart_update' item.id %}">
+                    {% csrf_token %}
+                    <input class="form-control form-control-sm" style="width: 5rem" type="number" name="quantity"
+                           value="{{ item.quantity }}" min="1" aria-label="Количество">
+                    <button class="btn btn-sm btn-outline-secondary" type="submit">OK</button>
+                </form>
+            </td>
+            <td class="text-nowrap fw-semibold">{{ item.total }} смн.</td>
+            <td>
+                <form method="post" action="{% url 'cart_remove' item.id %}">
+                    {% csrf_token %}
+                    <button class="btn btn-sm btn-outline-danger" type="submit">Удалить</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="d-flex flex-wrap justify-content-end align-items-center gap-4">
+    <div class="text-end">
+        <div class="fs-5">Итого: <span class="fw-semibold">{{ total }} смн.</span></div>
+        <div class="small {% if wallet.balance < total %}text-danger{% else %}text-secondary{% endif %}">
+            В кошельке: {{ wallet.balance }} смн.
+        </div>
+    </div>
+    <form method="post" action="{% url 'order_checkout' %}">
+        {% csrf_token %}
+        <button class="btn btn-success btn-lg" type="submit" {% if wallet.balance < total %}disabled{% endif %}>
+            Купить
+        </button>
+    </form>
+</div>
+{% else %}
+<p class="text-secondary">Корзина пуста. <a class="link-success" href="{% url 'book_list' %}">Перейти в каталог</a></p>
+{% endif %}
+{% endblock %}

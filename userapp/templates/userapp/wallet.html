@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+
+{% block title %}Кошелёк — BookStore{% endblock %}
+
+{% block content %}
+<h1 class="h3 mb-4">Кошелёк</h1>
+<p class="fs-4">Баланс: <span class="fw-semibold text-success">{{ wallet.balance }} смн.</span></p>
+
+<h2 class="h5 mt-4">История операций</h2>
+<table class="table bg-white">
+    <tbody>
+    {% for t in transactions %}
+    <tr>
+        <td class="text-secondary text-nowrap">{{ t.created_at|date:"d.m.Y H:i" }}</td>
+        <td>{{ t.description }}</td>
+        <td class="text-end text-nowrap fw-semibold {% if t.amount < 0 %}text-danger{% else %}text-success{% endif %}">
+            {% if t.amount > 0 %}+{% endif %}{{ t.amount }} смн.
+        </td>
+    </tr>
+    {% empty %}
+    <tr><td class="text-secondary">Операций пока нет.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

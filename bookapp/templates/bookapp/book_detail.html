@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ book.title }} — BookStore{% endblock %}
+
+{% block content %}
+<a href="{% url 'book_list' %}" class="link-success">← Все книги</a>
+
+<div class="row g-4 mt-1">
+    <div class="col-md-4">
+        {% if book.cover_image %}
+        <img src="{{ book.cover_image.url }}" class="img-fluid rounded" alt="{{ book.title }}">
+        {% else %}
+        <div class="book-cover book-cover--empty rounded">📖</div>
+        {% endif %}
+    </div>
+    <div class="col-md-8">
+        <h1 class="h3">{{ book.title }}</h1>
+        <p class="text-secondary">{{ book.author.name }}</p>
+        <p class="fs-4 fw-semibold text-success">
+            {{ book.final_price }} смн.
+            {% if book.discount %}<s class="text-secondary fw-normal fs-6">{{ book.price }}</s>{% endif %}
+        </p>
+        {% if book.inventory and book.inventory.quantity == 0 %}
+        <p class="text-danger">Нет в наличии</p>
+        {% elif user.is_authenticated %}
+        <form class="d-flex gap-2 mb-3" method="post" action="{% url 'cart_add' book.id %}">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.path }}">
+            <input class="form-control" style="width: 6rem" type="number" name="quantity" value="1" min="1"
+                   {% if book.inventory %}max="{{ book.inventory.quantity }}"{% endif %} aria-label="Количество">
+            <button class="btn btn-success" type="submit">В корзину</button>
+        </form>
+        {% else %}
+        <p><a class="btn btn-outline-success" href="{% url 'login' %}?next={{ request.path }}">Войдите, чтобы купить</a></p>
+        {% endif %}
+        {% if book.inventory %}<p class="small text-secondary">В наличии: {{ book.inventory.quantity }} шт.</p>{% endif %}
+        <p>{{ book.description|linebreaksbr }}</p>
+        <dl class="row small">
+            <dt class="col-sm-3">Жанр</dt><dd class="col-sm-9">{{ book.genre.name }}</dd>
+            <dt class="col-sm-3">Категория</dt><dd class="col-sm-9">{{ book.category.name }}</dd>
+            <dt class="col-sm-3">Издательство</dt><dd class="col-sm-9">{{ book.publisher.name }}</dd>
+            <dt class="col-sm-3">Дата издания</dt><dd class="col-sm-9">{{ book.published_date|date:"d.m.Y" }}</dd>
+        </dl>
+        {% if book.author.biography %}
+        <h2 class="h5 mt-4">Об авторе</h2>
+        <p>{{ book.author.biography|linebreaksbr }}</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
